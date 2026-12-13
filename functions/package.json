@@ -9,15 +9,16 @@
     "logs": "firebase functions:log"
   },
   "engines": {
-    "node": "8"
+    "node": "22"
   },
   "dependencies": {
     "cors": "^2.8.5",
-    "firebase-admin": "^8.0.0",
-    "firebase-functions": "^3.1.0"
+    "firebase-admin": "^14.6.0",
+    "firebase-functions": "^7.4.0"
   },
   "devDependencies": {
-    "firebase-functions-test": "^0.1.6"
+    "firebase-functions-test": "^4.0.0"
   },
-  "private": true
+  "private": true,
+  "main": "index.js"
 }
