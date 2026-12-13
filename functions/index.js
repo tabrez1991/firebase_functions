@@ -1,21 +1,21 @@
-const functions = require("firebase-functions");
+const functions = require("firebase-functions/v1");
 const cors = require("cors")({ origin: true });
-const admin = require("firebase-admin");
+const { initializeApp } = require("firebase-admin/app");
+const { getDatabase } = require("firebase-admin/database");
 
-admin.initializeApp();
+initializeApp();
 
-const database = admin.database().ref("/items");
+const database = getDatabase().ref("/items");
 
 exports.helloWorld = functions.https.onRequest((request, response) => {
   response.send("Hello from a Severless Database!");
 });
 
 const getItemsFromDatabase = res => {
-  let items = [];
-
-  return database.on(
-    "value",
-    snapshot => {
+  return database
+    .once("value")
+    .then(snapshot => {
+      const items = [];
       snapshot.forEach(item => {
         items.push({
           id: item.key,
@@ -23,13 +23,12 @@ const getItemsFromDatabase = res => {
         });
       });
       res.status(200).json(items);
-    },
-    error => {
+    })
+    .catch(error => {
       res.status(500).json({
         message: `Something went wrong. ${error}`
       });
-    }
-  );
+    });
 };
 
 exports.addItem = functions.https.onRequest((req, res) => {
@@ -40,8 +39,9 @@ exports.addItem = functions.https.onRequest((req, res) => {
       });
     }
     const item = req.body.item;
-    database.push({ item });
-    getItemsFromDatabase(res);
+    return database
+      .push({ item })
+      .then(() => getItemsFromDatabase(res));
   });
 });
 
@@ -64,10 +64,9 @@ exports.deleteItem = functions.https.onRequest((req, res) => {
       });
     }
     const id = req.query.id;
-    admin
-      .database()
-      .ref(`/items/${id}`)
-      .remove();
-    getItemsFromDatabase(res);
+    return database
+      .child(id)
+      .remove()
+      .then(() => getItemsFromDatabase(res));
   });
 });
